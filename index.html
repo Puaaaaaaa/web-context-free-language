@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <title>Context-Free Language (CFL) & Pushdown Automata</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23b91c1c'/%3E%3Cstop offset='100%25' stop-color='%23881337'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='rgba(255,255,255,0.35)' stroke-width='2'/%3E%3Ctext x='32' y='39' text-anchor='middle' font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-weight='800' font-size='20' fill='%23ffffff'%3ECFL%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a href="#" class="brand m">L(G)</a>
+      <nav id="nav-menu" aria-label="Navigasi Utama">
+        <a href="#s1">What & Chomsky</a>
+        <a href="#s2">Why CFL</a>
+        <a href="#s3">How (CFG)</a>
+        <a href="#s4">Mesin Logic (PDA)</a>
+        <a href="#s5">Examples & Kuis</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="th" aria-label="Ganti tema" title="Ganti tema">◐</button>
+        <button id="menu-btn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="nav-menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1>Context-Free Language & Pushdown Automata</h1>
+      <p>Belajar interaktif: dari posisi Bahasa Bebas Konteks dalam Klasifikasi Chomsky hingga simulasi mesin memori tumpukan (PDA).</p>
+    </div>
+
+    <!-- =========================================================
+         BAGIAN 01: WHAT & RELASI DENGAN KLASIFIKASI CHOMSKY
+         ========================================================= -->
+    <section id="s1">
+      <h2><span>01</span> Apa itu Context-Free Language?</h2>
+      <div class="card">
+        <p><b>Context-Free Language (CFL)</b> atau <b>Bahasa Bebas Konteks</b> adalah kelas bahasa formal yang seluruh string-nya dapat dibangkitkan oleh sebuah <b>Context-Free Grammar (CFG)</b>. Dalam tata bahasa ini, setiap aturan produksi berbentuk tunggal <code class="m">A → α</code>, di mana satu variabel non-terminal <code class="m">A</code> dapat diganti dengan untaian simbol <code class="m">α</code> <b>tanpa bergantung pada simbol apa pun di sebelah kiri maupun kanannya</b>—inilah alasan mengapa ia disebut <i>bebas konteks</i>.</p>
+        <p>Analogi paling mudah adalah boneka susun Rusia (<i>Matryoshka</i>) atau pasangan tanda kurung <code class="m">((()))</code>. Setiap pasangan kurung pembuka dan penutup membungkus struktur di dalamnya secara simetris dan rekursif.</p>
+        <p>Secara formal, sebuah CFG didefinisikan sebagai <b>4-tuple</b> <code class="m">G = (V, Σ, R, S)</code>:</p>
+        <ul>
+          <li>
+            <b>V (Variabel / Non-Terminal):</b> Himpunan simbol sementara yang masih dapat diturunkan lebih lanjut (misalnya <code class="m">S, E, T</code>).
+          </li>
+          <li>
+            <b>Σ (Terminal):</b> Alfabet simbol akhir penyusun string yang tidak dapat diuraikan lagi (misalnya <code class="m">a, b, (, ), +, id</code>), dengan syarat <code class="m">V ∩ Σ = ∅</code>.
+          </li>
+          <li>
+            <b>R (Aturan Produksi):</b> Himpunan relasi <code class="m">V → (V ∪ Σ)*</code> yang memetakan satu variabel tunggal ke untaian variabel dan/atau terminal.
+          </li>
+          <li>
+            <b>S (Simbol Awal):</b> Satu variabel khusus di dalam <code class="m">V</code> tempat seluruh penurunan string dimulai.
+          </li>
+        </ul>
+      </div>
+
+      <!-- Diagram Interaktif Klasifikasi / Hierarki Chomsky -->
+      <div class="card tbo-chomsky-wrap">
+        <div class="tbo-chomsky-grid">
+          <div class="tbo-chomsky-left">
+            <div class="tbo-chomsky-bar">
+              <span>Klik lapisan diagram untuk membandingkan posisi CFL</span>
+              <b class="m">Klasifikasi Chomsky</b>
+            </div>
+
+            <div class="tbo-svg-box">
+              <svg viewBox="0 0 650 345" width="100%" role="img" aria-label="Diagram Interaktif Klasifikasi Chomsky">
+                <text x="155" y="22" text-anchor="middle" class="ch-txt ch-hdr">Grammars & Languages</text>
+                <text x="410" y="22" text-anchor="middle" class="ch-txt ch-hdr">Automata (Machines)</text>
+
+                <!-- Type-0 Outer Ellipse -->
+                <ellipse id="ch-ring-0" class="ch-ring ch-r0" cx="280" cy="184" rx="260" ry="140" data-ch="0"/>
+                <text x="180" y="76" text-anchor="middle" class="ch-txt ch-lbl">Type-0: Recursively Enumerable</text>
+                <text x="382" y="76" text-anchor="middle" class="ch-txt ch-lbl">Turing Machine (TM)</text>
+
+                <!-- Type-1 Ellipse -->
+                <ellipse id="ch-ring-1" class="ch-ring ch-r1" cx="280" cy="196" rx="215" ry="110" data-ch="1"/>
+                <text x="188" y="115" text-anchor="middle" class="ch-txt ch-lbl">Type-1: Context-Sensitive</text>
+                <text x="378" y="115" text-anchor="middle" class="ch-txt ch-lbl">Linear Bounded Automata (LBA)</text>
+
+                <!-- Type-2 Ellipse (CFL) -->
+                <ellipse id="ch-ring-2" class="ch-ring ch-r2" cx="280" cy="208" rx="170" ry="82" data-ch="2"/>
+                <text x="195" y="157" text-anchor="middle" class="ch-txt ch-lbl">Type-2: Context-Free</text>
+                <text x="366" y="157" text-anchor="middle" class="ch-txt ch-lbl">Pushdown Automata (PDA)</text>
+
+                <!-- Type-3 Innermost Ellipse -->
+                <ellipse id="ch-ring-3" class="ch-ring ch-r3" cx="280" cy="226" rx="125" ry="50" data-ch="3"/>
+                <text x="215" y="230" text-anchor="middle" class="ch-txt ch-lbl">Type-3: Regular</text>
+                <text x="348" y="230" text-anchor="middle" class="ch-txt ch-lbl">Finite Automata (FA)</text>
+
+                <!-- Panah Vertikal -->
+                <line x1="572" y1="318" x2="572" y2="52" class="ch-arrow-line"/>
+                <polygon points="572,38 564,56 580,56" class="ch-arrow-head"/>
+                <text x="596" y="182" text-anchor="middle" class="ch-txt ch-side-b" transform="rotate(-90 596 182)">Increasing Expressive Power</text>
+                <text x="613" y="182" text-anchor="middle" class="ch-txt ch-side-m" transform="rotate(-90 613 182)">Decreasing Generative Constraints</text>
+                <text x="630" y="182" text-anchor="middle" class="ch-side-a" transform="rotate(-90 630 182)">Increasing Memory & Complexity</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="tbo-chomsky-right">
+            <h4 class="tbo-chomsky-title">Relasi CFL dalam Klasifikasi Chomsky</h4>
+            <p class="tbo-chomsky-desc">
+              Dalam klasifikasi linguis <b>Noam Chomsky</b>, Bahasa Bebas Konteks menempati <b>Type-2</b>: tepat di atas <b style="color:var(--ac2)">Type-3 (Regular)</b> dan tepat di bawah <b style="color:var(--ac)">Type-1 (Context-Sensitive)</b>. Hubungan inklusinya bersifat himpunan bagian sejati: <code class="m">Type-3 ⊂ Type-2 ⊂ Type-1 ⊂ Type-0</code>.
+            </p>
+
+            <div class="tbo-inspector" id="chomsky-inspector">
+              <div class="tbo-insp-top">
+                <span class="tbo-insp-badge m" id="chomsky-type-badge">Type-2: Context-Free</span>
+                <span class="tbo-insp-comp m" id="chomsky-complexity-badge">Aturan: A → α · Memori: Stack LIFO</span>
+              </div>
+              <h5 id="chomsky-machine">Pushdown Automata (PDA)</h5>
+              <p id="chomsky-desc">Menggunakan satu tumpukan (stack) tak terbatas berprinsip LIFO untuk mencocokkan struktur bersarang seperti aⁿbⁿ dan tanda kurung seimbang.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Eksplorasi Tab: Perbandingan 4 Tingkatan Chomsky + Subkelas CFL -->
+      <div class="analogy-wrap" id="analogy-box">
+        <div class="an-header">
+          <h3>Spektrum Bahasa Formal: Posisi CFL di Antara Kelas Lain</h3>
+          <p>Pilih salah satu kelas di bawah untuk membandingkan batasan aturan produksinya, model memori mesin, serta contoh bahasa khasnya.</p>
+        </div>
+
+        <div class="an-tabs" id="an-tabs" role="tablist" aria-label="Pilih kelas bahasa"></div>
+        <div class="an-card" id="an-card"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         BAGIAN 02: WHY — MENGAPA CONTEXT-FREE LANGUAGE DIBUTUHKAN?
+         ========================================================= -->
+    <section id="s2">
+      <h2><span>02</span> Mengapa Context-Free Language Dibutuhkan?</h2>
+
+      <div class="m-block">
+        <div class="m-block-head">
+          <span class="m-kicker">Urgensi & Peran Utama</span>
+          <h3>Empat Alasan Utama Keberadaan CFL</h3>
+          <p>Bahasa reguler (<i>Regular Expressions</i> & <i>Finite Automata</i>) sangat cepat untuk mencocokkan pola token sederhana, tetapi lumpuh begitu berhadapan dengan struktur bersarang. Di sinilah CFL mengambil peran sentral:</p>
+        </div>
+
+        <div class="m-grid-2">
+          <article class="m-step-card">
+            <div class="m-step-top">
+              <span class="m-step-badge m">Alasan 1</span>
+              <span class="m-step-ico" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+              </span>
+            </div>
+            <h4>Mengatasi Keterbatasan Memori Finite Automata</h4>
+            <p>Mesin DFA/NFA hanya memiliki jumlah <i>state</i> yang terbatas (memori <code class="m">O(1)</code>), sehingga mustahil menghitung seberapa dalam kurung dibuka untuk memastikan jumlah kurung tutupnya sama persis (dibuktikan lewat <i>Pumping Lemma untuk Bahasa Reguler</i>).</p>
+            <div class="m-pills">
+              <span class="m-pill">Gagal di DFA: aⁿbⁿ</span>
+              <span class="m-pill">Berhasil di CFL: S → aSb | ε</span>
+            </div>
+          </article>
+
+          <article class="m-step-card">
+            <div class="m-step-top">
+              <span class="m-step-badge m">Alasan 2</span>
+              <span class="m-step-ico teal" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              </span>
+            </div>
+            <h4>Memodelkan Struktur Bersarang & Rekursif</h4>
+            <p>Dalam matematika dan pemrograman, sebuah ekspresi atau blok kode dapat berada di dalam blok kode lain tanpa batas kedalaman. Aturan rekursif CFG seperti <code class="m">E → (E)</code> menangkap pola simetris ini secara alami.</p>
+            <div class="m-note-box">
+              <b>Contoh nyata:</b> Blok <code class="m">if { if { ... } }</code>, pemanggilan fungsi rekursif, dan ekspresi aritmetika <code class="m">((a + b) * (c - d))</code>.
+            </div>
+          </article>
+
+          <article class="m-step-card">
+            <div class="m-step-top">
+              <span class="m-step-badge m">Alasan 3</span>
+              <span class="m-step-ico warn" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              </span>
+            </div>
+            <h4>Fondasi Compiler & Spesifikasi Sintaksis (BNF)</h4>
+            <p>Hampir seluruh bahasa pemrograman modern (C, C++, Java, Python, Rust, SQL) serta format pertukaran data (JSON, XML, HTML) mendefinisikan tata bahasanya memakai <b>Backus-Naur Form (BNF)</b>—notasi praktis dari CFG.</p>
+            <div class="m-pills">
+              <span class="m-pill">Syntax Parser</span>
+              <span class="m-pill">BNF / EBNF</span>
+              <span class="m-pill">JSON & HTML</span>
+            </div>
+          </article>
+
+          <article class="m-step-card">
+            <div class="m-step-top">
+              <span class="m-step-badge m">Alasan 4</span>
+              <span class="m-step-ico" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </span>
+            </div>
+            <h4>Pemrosesan Bahasa Alami (NLP)</h4>
+            <p>Sejak dirumuskan Noam Chomsky untuk linguistik, CFG digunakan memetakan struktur hierarki kalimat manusia (<i>Constituency Parsing</i>), seperti memecah kalimat menjadi Frasa Nominal (<code class="m">NP</code>) dan Frasa Verbal (<code class="m">VP</code>).</p>
+            <div class="m-note-box">
+              <b>Aturan Linguistik:</b> <code class="m">Kalimat → Frasa_Benda + Frasa_Kerja</code>.
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Lab Interaktif: Uji Batas Kemampuan Bahasa (Regular vs CFL vs CSL) -->
+      <div class="card" style="margin-top:24px">
+        <div class="m-block-head" style="margin-bottom:14px">
+          <span class="m-kicker">Lab Perbandingan Daya Ekspresi</span>
+          <h3>Uji Batas Kemampuan: Regular vs. Context-Free vs. Context-Sensitive</h3>
+          <p>Pilih salah satu pola bahasa formal di bawah untuk melihat mesin mana yang sanggup mengenalinya dan di mana batas kemampuan CFL:</p>
+        </div>
+
+        <div class="m-loop-grid" id="why-pattern-btns" style="grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-bottom:14px">
+          <button type="button" class="m-loop-btn active" data-pat="reg">
+            <span class="m-loop-tag">Pola 1 · Pengulangan Bebas</span>
+            <strong class="m">L = { a*b* }</strong>
+            <small>Contoh: "aaabbb", "abbb"</small>
+          </button>
+          <button type="button" class="m-loop-btn" data-pat="cfl">
+            <span class="m-loop-tag">Pola 2 · Jumlah Seimbang</span>
+            <strong class="m">L = { aⁿbⁿ | n ≥ 1 }</strong>
+            <small>Contoh: "aabb", "aaabbb"</small>
+          </button>
+          <button type="button" class="m-loop-btn" data-pat="paren">
+            <span class="m-loop-tag">Pola 3 · Kurung Bersarang</span>
+            <strong class="m">L = { (ⁿ)ⁿ | n ≥ 1 }</strong>
+            <small>Contoh: "(())", "((()))"</small>
+          </button>
+          <button type="button" class="m-loop-btn" data-pat="csg">
+            <span class="m-loop-tag">Pola 4 · Tiga Hitungan Sama</span>
+            <strong class="m">L = { aⁿbⁿcⁿ | n ≥ 1 }</strong>
+            <small>Contoh: "aabbcc"</small>
+          </button>
+        </div>
+
+        <div class="pnp-grid-3" id="why-verdict-grid"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         BAGIAN 03: HOW — CARA KERJA CFG, DERIVASI & PARSE TREE
+         ========================================================= -->
+    <section id="s3">
+      <h2><span>03</span> Cara Kerja Context-Free Grammar (How)</h2>
+
+      <div class="m-block">
+        <div class="m-block-head">
+          <span class="m-kicker">Mekanisme Pembangkitan & Parsing</span>
+          <h3>Empat Tahap Kerja Tata Bahasa Bebas Konteks</h3>
+          <p>Bagaimana aturan produksi <code class="m">A → α</code> membangkitkan sebuah string yang valid sekaligus membangun struktur hierarki makna bagi komputer?</p>
+        </div>
+
+        <div class="m-grid-2">
+          <article class="m-step-card">
+            <div class="m-step-top">
+              <span class="m-step-badge m">Tahap 1</span>
+              <span class="m-step-ico" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+              </span>
+            </div>
+            <h4>Derivasi: Leftmost vs. Rightmost</h4>
+            <p><b>Derivasi</b> adalah urutan penggantian variabel non-terminal menggunakan aturan produksi dari simbol awal <code class="m">S</code> hingga seluruh simbol menjadi terminal:</p>
+            <ul class="m-rules">
+              <li><b>Leftmost Derivation:</b> Selalu menguraikan variabel <i>paling kiri</i> pada setiap langkah penurunan.</li>
+              <li><b>Rightmost Derivation:</b> Selalu menguraikan variabel <i>paling kanan</i> pada setiap langkah penurunan.</li>
+            </ul>
+          </article>
+
+          <article class="m-step-card">
+            <div class="m-step-top">
+              <span class="m-step-badge m">Tahap 2</span>
+              <span class="m-step-ico teal" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="3"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="12" x2="6" y2="16"/><line x1="12" y1="12" x2="18" y2="16"/><circle cx="6" cy="19" r="3"/><circle cx="18" cy="19" r="3"/></svg>
+              </span>
+            </div>
+            <h4>Pohon Penurunan (Parse Tree)</h4>
+            <p>Setiap derivasi dapat direpresentasikan sebagai pohon berakar di simbol awal <code class="m">S</code>. Simpul cabang berisi variabel non-terminal, sedangkan daun-daun pohon jika dibaca dari kiri ke kanan membentuk string akhir (<i>yield</i>).</p>
+            <div class="m-note-box">
+              <b>Peran di Compiler:</b> Parse Tree diubah menjadi <i>Abstract Syntax Tree</i> (AST) untuk menentukan urutan evaluasi ekspresi.
+            </div>
+          </article>
+
+          <article class="m-step-card">
+            <div class="m-step-top">
+              <span class="m-step-badge m">Tahap 3</span>
+              <span class="m-step-ico warn" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </span>
+            </div>
+            <h4>Ambiguitas Tata Bahasa & Solusinya</h4>
+            <p>Sebuah CFG disebut <b>ambigu</b> jika terdapat minimal satu string yang menghasilkan <b>dua atau lebih Parse Tree berbeda</b>. Contohnya aturan <code class="m">E → E + E | E * E | id</code> membuat ekspresi <code class="m">id + id * id</code> bisa ditafsirkan sebagai <code class="m">(id + id) * id</code> maupun <code class="m">id + (id * id)</code>.</p>
+            <div class="m-note-box">
+              <b>Solusi:</b> Pisahkan tingkat presedensi menjadi <code class="m">E → E + T | T</code> dan <code class="m">T → T * F | F</code> agar perkalian diikat lebih erat.
+            </div>
+          </article>
+
+          <article class="m-step-card">
+            <div class="m-step-top">
+              <span class="m-step-badge m">Tahap 4</span>
+              <span class="m-step-ico teal" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              </span>
+            </div>
+            <h4>Chomsky Normal Form (CNF) & Algoritma CYK</h4>
+            <p>Setiap CFG dapat dinormalisasi ke <b>Chomsky Normal Form (CNF)</b> di mana semua produksi berbentuk <code class="m">A → BC</code> atau <code class="m">A → a</code>. Bentuk biner ini memungkinkan <b>Algoritma CYK</b> menguji keanggotaan string dalam waktu polinomial <code class="m">O(n³)</code>.</p>
+            <div class="m-pills">
+              <span class="m-pill">A → BC</span>
+              <span class="m-pill">A → a</span>
+              <span class="m-pill">Parsing CYK O(n³)</span>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Simulator Interaktif: CFG Derivasi & Parse Tree -->
+      <div class="m-block">
+        <div class="m-block-head">
+          <span class="m-kicker">Lab Interaktif Derivasi CFG</span>
+          <h3>Simulasi Penurunan String & Pohon Sintaks (Parse Tree)</h3>
+          <p>Pilih tata bahasa di bawah, lalu jalankan derivasi langkah demi langkah untuk melihat aturan produksi yang aktif beserta struktur Parse Tree-nya:</p>
+        </div>
+
+        <div class="pnp-toolbar" style="margin-bottom:12px">
+          <div class="pnp-seg" id="cfg-preset-tabs" role="tablist">
+            <button type="button" class="active" data-cfg="anbn">1. Bahasa aⁿbⁿ ("aabb")</button>
+            <button type="button" class="active-alt" data-cfg="expr">2. Ekspresi ("id + id * id")</button>
+            <button type="button" class="active-alt" data-cfg="paren">3. Kurung ("(())")</button>
+          </div>
+          <div class="pnp-seg" id="cfg-dir-tabs" role="group" aria-label="Arah derivasi">
+            <button type="button" class="active" data-dir="left">Leftmost Derivation</button>
+            <button type="button" data-dir="right">Rightmost Derivation</button>
+          </div>
+        </div>
+
+        <div class="m-code-layout">
+          <div class="m-code-panel">
+            <div class="m-code-head">
+              <span class="m" id="cfg-filename">grammar_anbn.cfg</span>
+              <span>Aturan aktif disorot otomatis</span>
+            </div>
+
+            <pre class="m-code-pre"><code id="cfg-rules-code"></code></pre>
+
+            <div class="m-code-total">
+              <span>Target String:</span>
+              <strong class="m" id="cfg-target-str">aabb</strong>
+            </div>
+            <p class="m-code-note" id="cfg-grammar-note">
+              <strong>Info Tata Bahasa:</strong> Setiap pemanggilan rekursif <code>S → aSb</code> menambahkan satu simbol <code>a</code> di kiri dan <code>b</code> di kanan secara simetris.
+            </p>
+          </div>
+
+          <div class="m-calc-col">
+            <div class="card" style="margin:0">
+              <div class="m-proof-top">
+                <h4 style="margin:0">Jejak Derivasi Bertahap</h4>
+                <span class="m-step-badge m" id="cfg-step-counter">Langkah 0 / 3</span>
+              </div>
+
+              <div class="cfg-sentential-box m" id="cfg-current-form">S</div>
+              <p class="fb" id="cfg-step-desc" style="margin:8px 0 12px">Mulai dari simbol awal S.</p>
+
+              <div class="pnp-btn-row">
+                <button type="button" class="p" id="cfg-next-btn">Langkah Derivasi Berikutnya →</button>
+                <button type="button" id="cfg-reset-btn">Reset</button>
+              </div>
+            </div>
+
+            <div class="card m-proof-card" style="margin:0">
+              <div>
+                <div class="m-proof-top">
+                  <h4 style="margin:0">Struktur Parse Tree (Hierarki)</h4>
+                  <span class="m" style="font-size:12px;color:var(--ac2);font-weight:700">Unambiguous</span>
+                </div>
+                <pre class="cfg-tree-pre m" id="cfg-tree-view"></pre>
+              </div>
+              <div class="m-final-bar">
+                <span>Hasil Yield Daun:</span>
+                <strong class="m" id="cfg-yield-val">S</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         BAGIAN 04: MESIN LOGIC (WHAT & HOW) — PUSHDOWN AUTOMATA (PDA)
+         ========================================================= -->
+    <section id="s4">
+      <h2><span>04</span> Mesin Logic CFL: Pushdown Automata (PDA)</h2>
+
+      <div class="pnp-head">
+        <span class="pnp-kicker">Model Komputasi Pengenal CFL</span>
+        <p>
+          Jika Regular Language dikenali oleh <i>Finite Automata</i>, maka <b>Context-Free Language</b> dikenali secara ekuivalen oleh <b>Pushdown Automata (PDA)</b>—yaitu mesin otomata yang diperluas dengan satu memori tumpukan (<b>Stack</b>) berkapasitas tak terbatas.
+        </p>
+      </div>
+
+      <div class="pnp-wrap">
+        <!-- WHAT IS PDA -->
+        <div class="pnp-grid-3">
+          <article class="pnp-card">
+            <div class="pnp-card-head">
+              <div>
+                <h3>What: Definisi 7-Tuple</h3>
+                <span class="m pnp-sub-teal">M = (Q, Σ, Γ, δ, q₀, Z₀, F)</span>
+              </div>
+              <span class="pnp-ico teal" aria-hidden="true">⚙️</span>
+            </div>
+            <p>
+              Didefinisikan oleh himpunan state <code class="m">Q</code>, alfabet input <code class="m">Σ</code>, alfabet stack <code class="m">Γ</code>, fungsi transisi <code class="m">δ</code>, state awal <code class="m">q₀</code>, simbol dasar stack <code class="m">Z₀</code>, dan himpunan state penerima <code class="m">F</code>.
+            </p>
+          </article>
+
+          <article class="pnp-card">
+            <div class="pnp-card-head">
+              <div>
+                <h3>What: Memori Stack LIFO</h3>
+                <span class="m pnp-sub-blue">Last-In, First-Out</span>
+              </div>
+              <span class="pnp-ico blue" aria-hidden="true">📚</span>
+            </div>
+            <p>
+              Berbeda dengan pita Mesin Turing yang bebas bergerak maju-mundur, PDA hanya boleh membaca dan memanipulasi simbol <b>paling atas (Top of Stack)</b> melalui operasi <code class="m">PUSH</code> dan <code class="m">POP</code>.
+            </p>
+          </article>
+
+          <article class="pnp-card">
+            <div class="pnp-card-head">
+              <div>
+                <h3>What: DPDA vs. NPDA</h3>
+                <span class="m pnp-sub-rose">L(DPDA) ⊂ L(NPDA)</span>
+              </div>
+              <span class="pnp-ico rose" aria-hidden="true">🔀</span>
+            </div>
+            <p>
+              Tidak seperti bahasa reguler (DFA = NFA), pada CFL <b>NPDA secara ketat lebih kuat daripada DPDA</b>. Bahasa palindrom <code class="m">wwᴿ</code> memerlukan NPDA untuk menebak titik tengah string.
+            </p>
+          </article>
+        </div>
+
+        <!-- HOW PDA WORKS -->
+        <div class="pnp-grid-2">
+          <article class="pnp-card">
+            <div class="pnp-card-head">
+              <div>
+                <span class="m pnp-sub-blue">How · Mekanisme Transisi δ</span>
+                <h4>Tiga Operasi Dasar Stack pada PDA</h4>
+              </div>
+              <span class="pnp-ico blue" aria-hidden="true">🔄</span>
+            </div>
+            <p>
+              Notasi transisi <code class="m">δ(q, a, X) = (p, γ)</code> dibaca: saat berada di state <code class="m">q</code>, membaca simbol input <code class="m">a</code> (atau <code class="m">ε</code>), dan puncak stack berisi <code class="m">X</code>, pindah ke state <code class="m">p</code> lalu ganti <code class="m">X</code> dengan <code class="m">γ</code>:
+            </p>
+            <div class="pnp-box-inner mt-auto">
+              <ul class="pnp-list">
+                <li><strong>PUSH (<code class="m">a, X / AX</code>):</strong> Mempertahankan <code class="m">X</code> dan menumpuk simbol baru <code class="m">A</code> di atasnya.</li>
+                <li><strong>POP (<code class="m">a, A / ε</code>):</strong> Menghapus simbol puncak <code class="m">A</code> dari atas stack.</li>
+                <li><strong>NO-OP (<code class="m">a, X / X</code>):</strong> Mengubah state tanpa memodifikasi isi stack.</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="pnp-card">
+            <div class="pnp-card-head">
+              <div>
+                <span class="m pnp-sub-teal">How · Kriteria Penerimaan String</span>
+                <h4>Final State vs. Empty Stack</h4>
+              </div>
+              <span class="pnp-ico teal" aria-hidden="true">✔</span>
+            </div>
+            <p>
+              Konfigurasi PDA pada setiap langkah dicatat sebagai <b>Instantaneous Description (ID)</b> berbentuk <code class="m">(state, sisa_input, isi_stack)</code>. String diterima apabila seluruh input habis dibaca (<code class="m">ε</code>) dan memenuhi salah satu kriteria ekuivalen berikut:
+            </p>
+            <div class="pnp-cond-grid mt-auto">
+              <div class="pnp-box-inner">
+                <strong class="m pnp-sub-teal">1. Final State</strong>
+                <p>Mesin berhenti di salah satu state penerima <code class="m">q ∈ F</code> (isi stack bebas).</p>
+              </div>
+              <div class="pnp-box-inner">
+                <strong class="m pnp-sub-blue">2. Empty Stack</strong>
+                <p>Seluruh simbol di dalam stack habis di-POP hingga kosong (<code class="m">ε</code>).</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- SIMULATOR INTERAKTIF PUSHDOWN AUTOMATA (PDA) -->
+        <div class="pnp-panel">
+          <div class="pnp-lab-head">
+            <div>
+              <span class="m pnp-sub-rose">Simulator Mesin Logic PDA · Live Stack Visualizer</span>
+              <h4>Simulasi Langkah-demi-Langkah Pushdown Automata</h4>
+            </div>
+            <div class="pnp-seg" id="pda-lang-tabs" role="tablist">
+              <button type="button" class="active" data-pdalang="anbn">1. L = { aⁿbⁿ | n ≥ 1 }</button>
+              <button type="button" data-pdalang="paren">2. Kurung Seimbang ( )</button>
+            </div>
+          </div>
+
+          <!-- Kontrol Preset & Input Custom -->
+          <div class="pda-controls-bar">
+            <div class="pda-presets" id="pda-presets"></div>
+            <div class="pda-custom-form">
+              <input type="text" id="pda-input-str" value="aabb" maxlength="12" aria-label="String uji PDA" placeholder="Ketik string uji...">
+              <button type="button" id="pda-load-btn">Muat String</button>
+            </div>
+          </div>
+
+          <!-- Area Utama Simulator -->
+          <div class="pda-sim-grid">
+            <div class="pda-left-col">
+              <div class="pnp-box-inner">
+                <div class="tbo-widget-top">
+                  <strong>Pita Input (Read-Only Head)</strong>
+                  <span class="tbo-badge m" id="pda-state-pill">State: q₀</span>
+                </div>
+                <div class="pda-tape" id="pda-tape"></div>
+              </div>
+
+              <div class="tbo-subgrid-2">
+                <div class="tbo-stat-box">
+                  <span>Operasi Stack Terakhir</span>
+                  <strong class="m" id="pda-op-label" style="color:var(--ac)">INIT (Push Z₀)</strong>
+                </div>
+                <div class="tbo-stat-box">
+                  <span>Instantaneous Desc (ID)</span>
+                  <strong class="m" id="pda-id-label" style="color:var(--ac2);font-size:14.5px">(q₀, aabb, Z₀)</strong>
+                </div>
+              </div>
+
+              <div class="pnp-status-bar" id="pda-status-bar">
+                <span id="pda-log-msg">Mesin siap di state awal q₀ dengan simbol dasar stack Z₀.</span>
+                <strong class="m" id="pda-verdict-badge">READY</strong>
+              </div>
+
+              <div class="pnp-btn-row">
+                <button type="button" class="p" id="pda-step-btn">Jalankan 1 Langkah (δ)</button>
+                <button type="button" id="pda-auto-btn">Auto Play</button>
+                <button type="button" id="pda-reset-btn">Reset</button>
+              </div>
+            </div>
+
+            <div class="pda-stack-panel">
+              <div class="tbo-widget-top">
+                <strong>Memori Stack (LIFO)</strong>
+                <span class="m" style="font-size:12px;color:var(--mu)">TOP ▲</span>
+              </div>
+              <div class="pda-stack-well" id="pda-stack-well" aria-label="Visualisasi tumpukan stack PDA"></div>
+              <small style="color:var(--mu);font-size:12px;text-align:center">Elemen masuk & keluar hanya melalui puncak atas (Top of Stack).</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         BAGIAN 05: EXAMPLES, GLOSARIUM & KUIS EVALUASI
+         ========================================================= -->
+    <section id="s5">
+      <h2><span>05</span> Examples, Glosarium & Kuis</h2>
+
+      <!-- Katalog 5 Contoh Klasik CFL & 1 Kontra-Contoh Non-CFL -->
+      <div class="pnp-panel" style="margin-bottom:20px">
+        <div class="pnp-subsec-head" style="margin-bottom:6px">
+          <span class="m pnp-sub-rose">Katalog Contoh Klasik</span>
+          <h4 style="margin:2px 0 4px;font-size:20px">5 Contoh Context-Free Language & 1 Kontra-Contoh Non-CFL</h4>
+          <p style="font-size:14.5px;color:var(--mu);margin:0">Perhatikan pola aturan produksi CFG pada tiap bahasa dan mengapa bahasa <code class="m">aⁿbⁿcⁿ</code> keluar dari batas kemampuan CFL:</p>
+        </div>
+
+        <div class="pnp-catalog-grid">
+          <div class="pnp-box-inner">
+            <span class="m pnp-sub-teal">Type-2 · CFL</span>
+            <strong>1. Tanda Kurung Seimbang</strong>
+            <p><code class="m">S → (S) | SS | ε</code><br>String valid: <code class="m">()</code>, <code class="m">(())</code>, <code class="m">()()</code>, <code class="m">(()())</code>.</p>
+          </div>
+
+          <div class="pnp-box-inner">
+            <span class="m pnp-sub-teal">Type-2 · CFL</span>
+            <strong>2. Jumlah Simbol Sama (aⁿbⁿ)</strong>
+            <p><code class="m">S → aSb | ε</code><br>String valid: <code class="m">ε</code>, <code class="m">ab</code>, <code class="m">aabb</code>, <code class="m">aaabbb</code>.</p>
+          </div>
+
+          <div class="pnp-box-inner">
+            <span class="m pnp-sub-blue">Type-2 · NPDA</span>
+            <strong>3. Palindrom (w = wᴿ)</strong>
+            <p><code class="m">S → aSa | bSb | a | b | ε</code><br>String valid: <code class="m">aba</code>, <code class="m">abba</code>, <code class="m">aabaa</code>.</p>
+          </div>
+
+          <div class="pnp-box-inner">
+            <span class="m pnp-sub-teal">Type-2 · Compiler</span>
+            <strong>4. Ekspresi Aritmetika</strong>
+            <p><code class="m">E → E+T | T</code>, <code class="m">T → T*F | F</code>, <code class="m">F → (E) | id</code><br>Menjaga presedensi perkalian di atas penjumlahan.</p>
+          </div>
+
+          <div class="pnp-box-inner">
+            <span class="m pnp-sub-teal">Type-2 · Markup</span>
+            <strong>5. Tag Bersarang HTML/XML</strong>
+            <p><code class="m">Tag → <b> Tag </b> | teks | ε</code><br>Memastikan setiap tag pembuka ditutup secara terurut.</p>
+          </div>
+
+          <div class="pnp-box-inner" style="border-color:var(--bd-var);background:var(--ac-tint)">
+            <span class="m pnp-sub-rose">Type-1 · Non-CFL!</span>
+            <strong>6. Kontra-Contoh: L = { aⁿbⁿcⁿ }</strong>
+            <p>Bukan CFL! Satu <i>stack</i> PDA habis di-POP saat mencocokkan <code class="m">aⁿ</code> dengan <code class="m">bⁿ</code>, sehingga tidak tersisa hitungan untuk <code class="m">cⁿ</code>.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Glosarium -->
+      <div class="card">
+        <h3>Glosarium Context-Free Language</h3>
+        <dl>
+          <dt>Algoritma CYK (Cocke–Younger–Kasami)</dt>
+          <dd>Algoritma pemrograman dinamis berwaktu <code class="m">O(n³)</code> yang menentukan apakah suatu string dapat dibangkitkan oleh CFG dalam bentuk <i>Chomsky Normal Form</i> (CNF).</dd>
+
+          <dt>Ambiguitas (Ambiguous Grammar)</dt>
+          <dd>Kondisi ketika sebuah tata bahasa bebas konteks menghasilkan dua atau lebih <i>Parse Tree</i> (atau <i>Leftmost Derivation</i>) yang berbeda untuk string masukan yang sama.</dd>
+
+          <dt>BNF (Backus–Naur Form)</dt>
+          <dd>Notasi formal yang digunakan untuk menuliskan aturan produksi <i>Context-Free Grammar</i> dalam mendefinisikan sintaksis bahasa pemrograman.</dd>
+
+          <dt>Chomsky Normal Form (CNF)</dt>
+          <dd>Bentuk standar CFG di mana setiap aturan produksi hanya berupa <code class="m">A → BC</code> (dua variabel non-terminal) atau <code class="m">A → a</code> (satu simbol terminal).</dd>
+
+          <dt>Context-Free Grammar (CFG)</dt>
+          <dd>Tata bahasa formal 4-tuple <code class="m">G = (V, Σ, R, S)</code> dengan aturan produksi berbentuk <code class="m">A → α</code> yang penggantiannya tidak bergantung pada konteks simbol di sekitarnya.</dd>
+
+          <dt>Context-Free Language (CFL)</dt>
+          <dd>Himpunan seluruh string yang dapat dibangkitkan oleh suatu <i>Context-Free Grammar</i>; menempati <b>Type-2</b> dalam Klasifikasi Chomsky.</dd>
+
+          <dt>Derivasi (Leftmost & Rightmost)</dt>
+          <dd>Proses penurunan string dari simbol awal <code class="m">S</code>; <i>Leftmost</i> selalu menurunkan variabel paling kiri terlebih dahulu, sedangkan <i>Rightmost</i> menurunkan variabel paling kanan.</dd>
+
+          <dt>DPDA vs. NPDA</dt>
+          <dd><i>Deterministic PDA</i> hanya memiliki maksimal satu transisi per konfigurasi, sedangkan <i>Nondeterministic PDA</i> dapat bercabang ke banyak pilihan dan memiliki daya ekspresi lebih luas (<code class="m">L(DPDA) ⊂ L(NPDA) = CFL</code>).</dd>
+
+          <dt>Instantaneous Description (ID)</dt>
+          <dd>Rekaman konfigurasi lengkap PDA pada satu momen komputasi yang ditulis sebagai 3-tuple <code class="m">(state, sisa_input, isi_stack)</code>.</dd>
+
+          <dt>Parse Tree (Pohon Penurunan)</dt>
+          <dd>Representasi grafis berbentuk pohon yang menggambarkan struktur hierarkis penurunan suatu string dari simbol awal <code class="m">S</code> hingga simbol-simbol terminal pada daun.</dd>
+
+          <dt>Pushdown Automata (PDA)</dt>
+          <dd>Model mesin otomata 7-tuple <code class="m">M = (Q, Σ, Γ, δ, q₀, Z₀, F)</code> yang menggabungkan kendali <i>Finite Automata</i> dengan satu memori tumpukan (<i>stack</i>) LIFO untuk mengenali CFL.</dd>
+
+          <dt>Pumping Lemma untuk CFL</dt>
+          <dd>Teorema yang digunakan untuk membuktikan bahwa suatu bahasa (seperti <code class="m">L = { aⁿbⁿcⁿ }</code>) <b>bukan</b> merupakan <i>Context-Free Language</i>.</dd>
+        </dl>
+      </div>
+
+      <!-- Kuis Evaluasi -->
+      <div class="card" id="qz"></div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
